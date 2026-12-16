@@ -9,7 +9,7 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
   <style>
     :root {
-      --bg-matte: #0d0d0f;
+      --bg-matte: #0c0c0e;
       --surface: #16161a;
       --surface-2: #1f1f25;
       --border: rgba(255, 255, 255, 0.09);
@@ -32,17 +32,23 @@
     body {
       margin: 0;
       background-color: var(--bg-matte);
-      /* Tam olarak beğendiğimiz organik ağ / hücresel web dokusu (my_file_f13a19_7.jpg stili) */
-      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='480' height='720' viewBox='0 0 480 720'%3E%3Cdefs%3E%3Cfilter id='blur'%3E%3CfeGaussianBlur stdDeviation='0.8'/%3E%3C/filter%3E%3C/defs%3E%3Crect width='100%25' height='100%25' fill='%230d0d0f'/%3E%3Cg stroke='%2322222a' stroke-linecap='round' stroke-linejoin='round' filter='url(%23blur)'%3E%3C!-- Ana hücre bağlantıları ve yırtık lif dokusu --%3E%3Cpath d='M240,10 C180,40 140,80 110,130 C70,190 50,260 40,340 C30,420 50,510 90,580 C130,650 190,690 240,710 C300,690 360,650 400,580 C440,510 450,420 440,340 C430,260 410,190 370,130 C340,80 300,40 240,10 Z' fill='none' stroke-width='1.8' opacity='0.4'/%3E%3Cpath d='M240,40 C200,80 170,120 150,170 C120,240 110,320 110,390 C110,460 130,530 170,590 C200,630 240,660 270,660 C320,640 350,590 370,530 C380,460 380,380 360,310 C340,240 310,160 280,100 Z' fill='none' stroke-width='1.5' opacity='0.35'/%3E%3C!-- Organik hücre boşlukları (Halkalar ve gerilme lifleri) --%3E%3Cpath d='M190,140 Q210,110 240,120 Q270,130 280,160 Q270,190 240,190 Q200,180 190,140 Z M220,240 Q250,220 280,240 Q290,280 260,300 Q220,310 220,270 Z M150,330 Q190,310 220,340 Q210,390 170,390 Q140,370 150,330 Z M260,360 Q310,330 330,370 Q310,420 270,410 Q250,380 260,360 Z M190,440 Q230,420 260,450 Q240,500 200,490 Q170,470 190,440 Z M240,530 Q280,510 300,550 Q280,590 240,580 Q220,550 240,530 Z M120,230 Q160,200 170,240 Q150,280 120,270 Q100,240 120,230 Z M330,220 Q370,210 380,250 Q360,290 320,270 Q310,230 330,220 Z' fill='none' stroke-width='1.4' opacity='0.35'/%3E%3C!-- İnce ağ sinüsleri ve yırtık lif saçakları --%3E%3Cpath d='M210,80 Q240,90 260,70 M230,120 Q240,140 220,160 M260,140 Q280,150 290,120 M140,190 Q170,190 180,220 M160,260 Q180,280 190,250 M140,290 Q160,310 150,340 M190,320 Q210,300 230,320 M190,360 Q170,380 190,410 M260,320 Q280,310 290,330 M310,290 Q340,300 350,330 M290,370 Q320,360 340,390 M230,410 Q250,430 240,460 M270,450 Q300,440 310,470 M160,450 Q180,480 160,520 M210,510 Q230,520 220,550 M260,510 Q280,490 300,510 M200,570 Q220,590 190,620 M250,590 Q270,610 280,580 M310,540 Q340,560 320,600 M130,550 Q160,580 170,610 M340,160 Q380,150 360,190 M110,130 Q140,110 160,140' fill='none' stroke-width='1.1' opacity='0.32'/%3E%3Cpath d='M100,50 L120,80 M60,160 L90,180 M50,260 L80,270 M60,360 L90,350 M70,450 L100,430 M110,550 L130,530 M380,50 L360,80 M420,160 L390,180 M430,260 L400,270 M420,360 L390,350 M410,450 L380,430 M370,550 L350,530' fill='none' stroke-width='0.9' opacity='0.25'/%3E%3C/g%3E%3C/svg%3E");
-      background-size: cover;
-      background-position: center;
-      background-repeat: no-repeat;
       color: var(--text);
       font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
       display: flex;
       flex-direction: column;
       height: 100dvh;
       overflow: hidden;
+      position: relative;
+    }
+
+    /* Tek parça organik lifli ağ arka planı */
+    #organicBgCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      z-index: 0;
+      pointer-events: none;
     }
 
     /* Üst Bilgi Çubuğu */
@@ -54,4 +60,2239 @@
       z-index: 35;
       gap: 6px;
       flex-shrink: 0;
+      position: relative;
     }
+
+    .brand-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(22, 22, 26, 0.9);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--border);
+      padding: 7px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 1px;
+      flex-shrink: 0;
+    }
+
+    .brand-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 8px rgba(255, 255, 255, 0.5);
+    }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .status-pill {
+      background: rgba(22, 22, 26, 0.9);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 7px 10px;
+      border-radius: 999px;
+      font-size: 10.5px;
+      font-weight: 600;
+      letter-spacing: 0.2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .zoom-reset-pill {
+      display: none;
+      background: rgba(228, 228, 235, 0.16);
+      border: 1px solid var(--border-strong);
+      color: var(--text);
+      padding: 6px 9px;
+      border-radius: 999px;
+      font-size: 10.5px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .zoom-reset-pill.visible {
+      display: inline-flex;
+      align-items: center;
+    }
+
+    .header-circle-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: rgba(22, 22, 26, 0.92);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--border-strong);
+      color: var(--text);
+      font-size: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      padding: 0;
+      transition: transform 0.12s ease, opacity 0.15s ease, background 0.15s ease;
+    }
+
+    .header-circle-btn:active {
+      transform: scale(0.9);
+    }
+
+    .header-circle-btn:disabled {
+      opacity: 0.3;
+      pointer-events: none;
+    }
+
+    /* Sağ Üst Vazgeç (✕) Butonu (Silgi Modunda Görünür) */
+    .header-cancel-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: rgba(255, 77, 94, 0.18);
+      border: 1px solid rgba(255, 77, 94, 0.6);
+      color: var(--danger);
+      font-size: 16px;
+      font-weight: 900;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      padding: 0;
+      transition: transform 0.12s ease;
+    }
+
+    .header-cancel-btn.visible {
+      display: flex;
+    }
+
+    .header-cancel-btn:active {
+      transform: scale(0.9);
+    }
+
+    /* Sağ Üst Onay (✓) Butonu */
+    .header-done-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: var(--confirm);
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      color: var(--confirm-ink);
+      font-size: 18px;
+      font-weight: 900;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      padding: 0;
+      box-shadow: 0 6px 18px rgba(52, 211, 153, 0.38);
+      transition: transform 0.12s ease;
+    }
+
+    .header-done-btn.visible {
+      display: flex;
+    }
+
+    .header-done-btn:active {
+      transform: scale(0.9);
+    }
+
+    /* Ana Ekran A4 Çalışma Alanı */
+    .workspace {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 4px 10px 84px;
+      overflow: hidden;
+      position: relative;
+      z-index: 10;
+      touch-action: none;
+      transition: padding-bottom 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .workspace.drawer-open-main {
+      padding-bottom: 326px;
+    }
+
+    .workspace.drawer-open-stencil {
+      padding-bottom: 242px;
+    }
+
+    .workspace.eraser-open {
+      padding-bottom: 76px;
+    }
+
+    .a4-wrapper {
+      position: relative;
+      border-radius: 10px;
+      overflow: hidden;
+      box-shadow: 0 22px 60px rgba(0, 0, 0, 0.92), 0 0 0 1px rgba(255, 255, 255, 0.18);
+      background: #ffffff;
+      transform-origin: center center;
+      will-change: transform;
+    }
+
+    #a4Canvas {
+      display: block;
+      touch-action: none;
+      background: #ffffff;
+    }
+
+    .empty-hint {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+      color: #6b6b76;
+      text-align: center;
+      padding: 24px;
+      font-size: 12.5px;
+      line-height: 1.5;
+    }
+
+    .empty-sigil-badge {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      background: #121215;
+      color: #f3f3f5;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      font-weight: 300;
+      margin-bottom: 10px;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.18);
+    }
+
+    /* En Alt Orta 3'lü Yuvarlak Dock: + | Stencil | Silgi */
+    .fab-dock {
+      position: fixed;
+      bottom: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 45;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+
+    .fab-dock.hidden {
+      opacity: 0;
+      pointer-events: none;
+      transform: translateX(-50%) translateY(20px);
+    }
+
+    .fab-btn {
+      width: 58px;
+      height: 58px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      background: radial-gradient(circle at 30% 30%, #2b2b33, #121216);
+      color: #ffffff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 14px 34px rgba(0, 0, 0, 0.85), inset 0 1px 1px rgba(255, 255, 255, 0.2);
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), background 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+      padding: 0;
+    }
+
+    .fab-btn:active {
+      transform: scale(0.92);
+    }
+
+    .fab-plus-icon {
+      font-size: 28px;
+      font-weight: 300;
+      line-height: 1;
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .fab-btn.open {
+      background: #f3f3f5;
+      color: #0d0d0f;
+      border-color: #ffffff;
+    }
+
+    .fab-btn.open .fab-plus-icon {
+      transform: rotate(45deg);
+    }
+
+    .fab-sub-icon {
+      font-size: 18px;
+      line-height: 1;
+    }
+
+    .fab-sub-label {
+      font-size: 8px;
+      font-weight: 800;
+      letter-spacing: 0.4px;
+      margin-top: 2px;
+      text-transform: uppercase;
+    }
+
+    /* Silgi Modu Alt Fırça Kalınlığı Çubuğu */
+    .eraser-bottom-bar {
+      position: fixed;
+      bottom: 14px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      width: calc(100% - 28px);
+      max-width: 390px;
+      background: rgba(18, 18, 22, 0.94);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--border-strong);
+      border-radius: 999px;
+      padding: 10px 16px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      opacity: 0;
+      pointer-events: none;
+      z-index: 45;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.85);
+      transition: opacity 0.2s ease, transform 0.22s ease;
+    }
+
+    .eraser-bottom-bar.open {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .eraser-bottom-bar span {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+
+    /* Açılır Çekmeceler (+ Araçlar ve Stencil Ayarları) */
+    .tool-drawer {
+      position: fixed;
+      left: 50%;
+      bottom: 82px;
+      transform: translateX(-50%) translateY(20px) scale(0.97);
+      width: calc(100% - 22px);
+      max-width: 420px;
+      background: rgba(18, 18, 22, 0.94);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--border-strong);
+      border-radius: 26px;
+      padding: 13px 13px 15px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+      z-index: 50;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.85);
+    }
+
+    .tool-drawer.open {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateX(-50%) translateY(0) scale(1);
+    }
+
+    .drawer-title-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 2px 6px;
+      border-bottom: 1px solid var(--border);
+      gap: 6px;
+    }
+
+    .drawer-title {
+      font-size: 10.5px;
+      font-weight: 800;
+      letter-spacing: 0.8px;
+      color: var(--muted);
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+
+    .stencil-pill-actions {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .mini-chip-btn {
+      background: var(--surface-2);
+      border: 1px solid var(--border-strong);
+      color: var(--text);
+      border-radius: 999px;
+      padding: 5px 10px;
+      font-size: 10px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: transform 0.12s ease, background 0.15s ease, color 0.15s ease;
+    }
+
+    .mini-chip-btn:active {
+      transform: scale(0.94);
+    }
+
+    .mini-chip-btn.active {
+      background: var(--accent);
+      color: var(--accent-ink);
+      border-color: var(--accent);
+    }
+
+    .mini-chip-btn.danger {
+      color: var(--danger);
+      border-color: rgba(255, 77, 94, 0.5);
+      background: rgba(255, 77, 94, 0.14);
+    }
+
+    /* Yuvarlak Ana Eylem Tuşları (5'li Üst Sıra: Yükle, Geri Al, İleri Al, PDF, PNG) */
+    .top-round-actions {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 2px;
+      padding-bottom: 7px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .round-action-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      background: transparent;
+      border: none;
+      color: var(--text);
+      cursor: pointer;
+      padding: 2px;
+      min-width: 0;
+    }
+
+    .round-action-item:disabled {
+      opacity: 0.32;
+      pointer-events: none;
+    }
+
+    .round-circle {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      background: var(--surface-2);
+      border: 1px solid var(--border-strong);
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      font-weight: 700;
+      transition: transform 0.12s ease, background 0.15s ease, color 0.15s ease;
+    }
+
+    .round-action-item:active .round-circle {
+      transform: scale(0.92);
+    }
+
+    .round-circle.highlight {
+      background: var(--accent);
+      color: var(--accent-ink);
+      border-color: var(--accent);
+    }
+
+    .round-circle.active {
+      background: var(--accent);
+      color: var(--accent-ink);
+      border-color: var(--accent);
+    }
+
+    .round-circle.danger {
+      color: var(--danger);
+      border-color: rgba(255, 77, 94, 0.35);
+      background: rgba(255, 77, 94, 0.08);
+    }
+
+    .round-label {
+      font-size: 9px;
+      font-weight: 600;
+      color: var(--muted);
+      letter-spacing: 0.1px;
+      text-align: center;
+      white-space: nowrap;
+    }
+
+    /* En / Boy Santimetre Kontrol Satırı */
+    .dim-row {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      width: 100%;
+    }
+
+    .dim-pill {
+      flex: 1;
+      min-width: 0;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 4px 5px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 2px;
+      overflow: hidden;
+    }
+
+    .dim-tag {
+      font-size: 9px;
+      font-weight: 800;
+      color: var(--muted);
+      padding-left: 4px;
+      flex-shrink: 0;
+    }
+
+    .mini-round-btn {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 14px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      padding: 0;
+    }
+
+    .mini-round-btn:active {
+      transform: scale(0.9);
+    }
+
+    .dim-pill input {
+      width: 36px;
+      min-width: 0;
+      flex: 1;
+      background: transparent;
+      border: none;
+      color: var(--text);
+      font-size: 12.5px;
+      font-weight: 800;
+      text-align: center;
+      outline: none;
+      padding: 0;
+      user-select: text;
+      -webkit-user-select: text;
+    }
+
+    .lock-round-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 1px solid var(--border-strong);
+      background: var(--surface-2);
+      color: var(--muted);
+      font-size: 13px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      padding: 0;
+    }
+
+    .lock-round-btn.active {
+      background: var(--accent);
+      color: var(--accent-ink);
+      border-color: var(--accent);
+    }
+
+    /* Kaydırıcılar */
+    .sliders-box {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 10px 13px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .slider-line {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 11px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .slider-line span {
+      width: 60px;
+      flex-shrink: 0;
+    }
+
+    .slider-val {
+      width: 34px !important;
+      text-align: right;
+      color: var(--text);
+      font-size: 10.5px;
+      font-weight: 700;
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      flex: 1;
+      height: 5px;
+      border-radius: 999px;
+      background: #32323c;
+      outline: none;
+      touch-action: pan-x;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #ffffff;
+      cursor: pointer;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.6);
+    }
+
+    /* 4'lü Yuvarlak Düzenleme Araçları */
+    .tools-round-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 4px;
+      padding-top: 2px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Beğenilen Görseldeki Organik Lifli Ağ Arka Planı -->
+  <canvas id="organicBgCanvas"></canvas>
+
+  <header>
+    <div class="brand-pill">
+      <span class="brand-dot"></span>
+      <span>STENCINK</span>
+    </div>
+    <div class="header-right">
+      <button type="button" class="zoom-reset-pill" id="zoomResetPill" onclick="resetA4View()" title="A4 Yakınlaştırmayı Sıfırla">100%</button>
+      <button type="button" class="header-circle-btn" id="headerUndoBtn" onclick="undo()" title="Geri Al" disabled>↶</button>
+      <button type="button" class="header-circle-btn" id="headerRedoBtn" onclick="redo()" title="İleri Al" disabled>↷</button>
+      <div class="status-pill" id="canvasStatus">A4 • 21×29.7</div>
+      <button type="button" class="header-cancel-btn" id="headerCancelBtn" onclick="cancelEraserSession()" title="Silmeden Vazgeç">✕</button>
+      <button type="button" class="header-done-btn" id="headerDoneBtn" onclick="confirmAndContinue()" title="Tamamla">✓</button>
+    </div>
+  </header>
+
+  <div class="workspace" id="workspace">
+    <div class="a4-wrapper" id="a4Wrapper">
+      <canvas id="a4Canvas"></canvas>
+      <div class="empty-hint" id="emptyHint">
+        <div class="empty-sigil-badge">✦</div>
+        <strong style="color:#121215; font-size:13.5px; margin-bottom:4px;">A4 Stencil Tuvali</strong>
+        Alttaki <b>+</b> tuşundan görsel yükle, <b>Stencil</b> tuşuyla siyah-beyaz stencil yap, <b>Silgi</b> ile fazlalıkları temizle.
+      </div>
+    </div>
+  </div>
+
+  <!-- 1. Çekmece: + Tuşuna Bağlı Genel Araçlar -->
+  <div class="tool-drawer" id="mainDrawer">
+    <div class="top-round-actions">
+      <button type="button" class="round-action-item" onclick="triggerUpload()">
+        <div class="round-circle highlight">＋</div>
+        <span class="round-label">Yükle</span>
+      </button>
+
+      <button type="button" class="round-action-item" id="drawerUndoBtn" onclick="undo()" disabled>
+        <div class="round-circle">↶</div>
+        <span class="round-label">Geri Al</span>
+      </button>
+
+      <button type="button" class="round-action-item" id="drawerRedoBtn" onclick="redo()" disabled>
+        <div class="round-circle">↷</div>
+        <span class="round-label">İleri Al</span>
+      </button>
+
+      <button type="button" class="round-action-item" onclick="exportPDF()">
+        <div class="round-circle">PDF</div>
+        <span class="round-label">1:1 PDF</span>
+      </button>
+
+      <button type="button" class="round-action-item" onclick="exportPNG()">
+        <div class="round-circle">PNG</div>
+        <span class="round-label">300 DPI</span>
+      </button>
+    </div>
+
+    <!-- Santimetre Ölçü Kontrolleri -->
+    <div class="dim-row">
+      <div class="dim-pill">
+        <span class="dim-tag">EN</span>
+        <button type="button" class="mini-round-btn" onclick="adjustDim('w', -0.1)">−</button>
+        <input type="number" id="inputW" step="0.1" min="0.5" max="21" value="0.0" onchange="setDim('w', this.value)" />
+        <button type="button" class="mini-round-btn" onclick="adjustDim('w', 0.1)">+</button>
+      </div>
+
+      <button type="button" class="lock-round-btn active" id="lockBtn" onclick="toggleLock()" title="Oran Kilidi">🔒</button>
+
+      <div class="dim-pill">
+        <span class="dim-tag">BOY</span>
+        <button type="button" class="mini-round-btn" onclick="adjustDim('h', -0.1)">−</button>
+        <input type="number" id="inputH" step="0.1" min="0.5" max="29.7" value="0.0" onchange="setDim('h', this.value)" />
+        <button type="button" class="mini-round-btn" onclick="adjustDim('h', 0.1)">+</button>
+      </div>
+    </div>
+
+    <!-- Opaklık -->
+    <div class="sliders-box">
+      <div class="slider-line">
+        <span>Opaklık</span>
+        <input type="range" id="opacitySlider" min="20" max="100" value="100"
+               oninput="setOpacity(this.value)" />
+        <span class="slider-val" id="opacityVal">100%</span>
+      </div>
+    </div>
+
+    <!-- Alt Yuvarlak Araç Tuşları -->
+    <div class="tools-round-grid">
+      <button type="button" class="round-action-item" onclick="toggleMirror()">
+        <div class="round-circle active" id="mirrorCircle">⇄</div>
+        <span class="round-label">Ayna Ters</span>
+      </button>
+
+      <button type="button" class="round-action-item" onclick="cloneSelected()">
+        <div class="round-circle">❐</div>
+        <span class="round-label">Klonla</span>
+      </button>
+
+      <button type="button" class="round-action-item" onclick="rotateSelected()">
+        <div class="round-circle">↻</div>
+        <span class="round-label">90° Çevir</span>
+      </button>
+
+      <button type="button" class="round-action-item" onclick="deleteSelected()">
+        <div class="round-circle danger">✕</div>
+        <span class="round-label">Sil</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- 2. Çekmece: Direkt Stencil Koyuluk & Beyazlık Ayarları -->
+  <div class="tool-drawer" id="stencilDrawer">
+    <div class="drawer-title-row">
+      <span class="drawer-title">Stencil</span>
+      <div class="stencil-pill-actions">
+        <button type="button" class="mini-chip-btn active" id="selectedStencilToggleBtn" onclick="toggleSelectedStencil()">Seçili: Açık</button>
+        <button type="button" class="mini-chip-btn" id="allStencilToggleBtn" onclick="applyStencilToAll()">Tümünü Stencil Yap</button>
+        <button type="button" class="mini-chip-btn danger" id="stencilDeleteBtn" onclick="deleteSelected()">Sil</button>
+      </div>
+    </div>
+
+    <div class="sliders-box">
+      <div class="slider-line">
+        <span>Koyuluk</span>
+        <input type="range" id="darknessSlider" min="15" max="245" value="150"
+               oninput="updateDarkness(this.value)" />
+        <span class="slider-val" id="darknessVal">150</span>
+      </div>
+
+      <div class="slider-line">
+        <span>Beyazlık</span>
+        <input type="range" id="whitenessSlider" min="60" max="254" value="225"
+               oninput="updateWhiteness(this.value)" />
+        <span class="slider-val" id="whitenessVal">225</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Silgi Modu Alt Fırça Boyu Çubuğu -->
+  <div class="eraser-bottom-bar" id="eraserBottomBar">
+    <span>⌫ Fırça</span>
+    <input type="range" id="eraserSizeSlider" min="4" max="64" value="22"
+           oninput="updateEraserSize(this.value)" />
+    <span style="color:var(--text); min-width:34px; text-align:right;" id="eraserSizeVal">22px</span>
+  </div>
+
+  <!-- En Alt Orta 3'lü Yuvarlak Dock: + | Stencil | Silgi -->
+  <div class="fab-dock" id="fabDock">
+    <button type="button" class="fab-btn" id="fabPlus" onclick="toggleDrawer('main')" aria-label="Araçlar">
+      <span class="fab-plus-icon">+</span>
+    </button>
+
+    <button type="button" class="fab-btn" id="fabStencil" onclick="openStencilDirectly()" aria-label="Stencil">
+      <span class="fab-sub-icon">◐</span>
+      <span class="fab-sub-label">Stencil</span>
+    </button>
+
+    <button type="button" class="fab-btn" id="fabEraser" onclick="enterEraserMode()" aria-label="Silgi">
+      <span class="fab-sub-icon">⌫</span>
+      <span class="fab-sub-label">Silgi</span>
+    </button>
+  </div>
+
+  <input type="file" id="fileInput" accept="image/*" multiple hidden />
+
+  <script>
+    // =========================================================
+    // 1. BEĞENİLEN ORGANİK LİFLİ AĞ ARKA PLANI (TEK PARÇA DOKU)
+    // =========================================================
+    function drawOrganicWebBackground() {
+      const bg = document.getElementById('organicBgCanvas');
+      if (!bg) return;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const w = window.innerWidth;
+      const h = window.innerHeight;
+      bg.width = Math.floor(w * dpr);
+      bg.height = Math.floor(h * dpr);
+
+      const bctx = bg.getContext('2d');
+      bctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      // Derin mat koyu zemin
+      bctx.fillStyle = '#0c0c0e';
+      bctx.fillRect(0, 0, w, h);
+
+      let seed = 918273;
+      function rand() {
+        seed = (seed * 16807) % 2147483647;
+        return (seed - 1) / 2147483646;
+      }
+
+      // Katman 1: Arka plandaki silik sisli doku damarları
+      bctx.save();
+      for (let i = 0; i < 42; i++) {
+        const x1 = rand() * w;
+        const y1 = rand() * h;
+        const x2 = x1 + (rand() - 0.5) * w * 0.65;
+        const y2 = y1 + (rand() - 0.5) * h * 0.65;
+        const cx1 = (x1 + x2) * 0.5 + (rand() - 0.5) * 140;
+        const cy1 = (y1 + y2) * 0.5 + (rand() - 0.5) * 140;
+
+        bctx.beginPath();
+        bctx.moveTo(x1, y1);
+        bctx.quadraticCurveTo(cx1, cy1, x2, y2);
+        bctx.strokeStyle = 'rgba(34, 34, 41, 0.35)';
+        bctx.lineWidth = 4 + rand() * 14;
+        bctx.lineCap = 'round';
+        bctx.stroke();
+      }
+
+      // Katman 2: Organik ağ düğümleri ve gerilmiş lif bağlantıları
+      const nodes = [];
+      const nodeCount = Math.max(68, Math.floor((w * h) / 9500));
+      for (let i = 0; i < nodeCount; i++) {
+        nodes.push({
+          x: (-0.08 + 1.16 * rand()) * w,
+          y: (-0.08 + 1.16 * rand()) * h,
+          r: 10 + Math.pow(rand(), 1.9) * 58,
+          tilt: rand() * Math.PI,
+          stretch: 0.65 + rand() * 0.7
+        });
+      }
+
+      // Kalın ve ince lifli ağ köprüleri
+      for (let i = 0; i < nodes.length; i++) {
+        const a = nodes[i];
+        for (let j = i + 1; j < nodes.length; j++) {
+          const b = nodes[j];
+          const dx = b.x - a.x;
+          const dy = b.y - a.y;
+          const dist = Math.hypot(dx, dy);
+          const reach = (a.r + b.r) * 1.55;
+
+          if (dist > 14 && dist < reach) {
+            const perpX = -dy / dist;
+            const perpY = dx / dist;
+            const bend = (rand() - 0.5) * 34;
+            const mx = (a.x + b.x) * 0.5 + perpX * bend;
+            const my = (a.y + b.y) * 0.5 + perpY * bend;
+
+            // Dış yumuşak membran gölgesi
+            bctx.beginPath();
+            bctx.moveTo(a.x, a.y);
+            bctx.quadraticCurveTo(mx, my, b.x, b.y);
+            bctx.strokeStyle = 'rgba(28, 28, 34, 0.72)';
+            bctx.lineWidth = Math.max(1.2, (1 - dist / reach) * 6.5);
+            bctx.stroke();
+
+            // İç keskin lif ipliği
+            bctx.beginPath();
+            bctx.moveTo(a.x, a.y);
+            bctx.quadraticCurveTo(mx, my, b.x, b.y);
+            bctx.strokeStyle = 'rgba(54, 54, 64, 0.52)';
+            bctx.lineWidth = Math.max(0.6, (1 - dist / reach) * 1.8);
+            bctx.stroke();
+
+            // Çatallanan ince yan lifler
+            if (rand() > 0.45) {
+              const mx2 = (a.x + b.x) * 0.5 - perpX * (bend * 0.8 + 14);
+              const my2 = (a.y + b.y) * 0.5 - perpY * (bend * 0.8 + 14);
+              bctx.beginPath();
+              bctx.moveTo(a.x, a.y);
+              bctx.quadraticCurveTo(mx2, my2, b.x, b.y);
+              bctx.strokeStyle = 'rgba(42, 42, 50, 0.45)';
+              bctx.lineWidth = 0.85;
+              bctx.stroke();
+            }
+          }
+        }
+      }
+
+      // Katman 3: Yırtık ağ gözleri (koyu iç boşluk + parlak lifli zar kenarı)
+      for (let i = 0; i < nodes.length; i++) {
+        const n = nodes[i];
+        const ptsCount = 8;
+        const pts = [];
+        for (let k = 0; k < ptsCount; k++) {
+          const ang = (Math.PI * 2 * k) / ptsCount;
+          const wobble = 0.68 + rand() * 0.52;
+          const lx = Math.cos(ang) * n.r * wobble;
+          const ly = Math.sin(ang) * n.r * wobble * n.stretch;
+          const rx = lx * Math.cos(n.tilt) - ly * Math.sin(n.tilt);
+          const ry = lx * Math.sin(n.tilt) + ly * Math.cos(n.tilt);
+          pts.push({ x: n.x + rx, y: n.y + ry });
+        }
+
+        bctx.beginPath();
+        for (let k = 0; k < pts.length; k++) {
+          const p0 = pts[k];
+          const p1 = pts[(k + 1) % pts.length];
+          const xc = (p0.x + p1.x) * 0.5;
+          const yc = (p0.y + p1.y) * 0.5;
+          if (k === 0) bctx.moveTo(xc, yc);
+          else bctx.quadraticCurveTo(p0.x, p0.y, xc, yc);
+        }
+        bctx.closePath();
+
+        bctx.fillStyle = 'rgba(11, 11, 13, 0.9)';
+        bctx.fill();
+
+        bctx.strokeStyle = 'rgba(30, 30, 37, 0.85)';
+        bctx.lineWidth = 3.2;
+        bctx.stroke();
+
+        bctx.strokeStyle = 'rgba(58, 58, 69, 0.55)';
+        bctx.lineWidth = 1.05;
+        bctx.stroke();
+      }
+      bctx.restore();
+    }
+
+    drawOrganicWebBackground();
+    window.addEventListener('resize', drawOrganicWebBackground);
+
+    // =========================================================
+    // 2. STENCINK UYGULAMA MANTIĞI (HIZLI ÖNBELLEKLİ STENCIL + ÇOKLU GÖRSEL)
+    // =========================================================
+    const A4_W_CM = 21.0;
+    const A4_H_CM = 29.7;
+    const canvas = document.getElementById('a4Canvas');
+    const a4Wrapper = document.getElementById('a4Wrapper');
+    const workspace = document.getElementById('workspace');
+    const ctx = canvas.getContext('2d');
+
+    let items = [];
+    let selectedId = null;
+    let aspectLocked = true;
+    let activeDrawer = null;
+    let eraserActive = false;
+    let eraserSize = 22;
+    let lastErasedPt = null;
+    let hoverPointerCm = null;
+    let stencilApplyAll = false;
+
+    let eraserSessionStartSnapshot = null;
+    let eraserStartUndoLen = 0;
+
+    let a4Zoom = 1.0;
+    let a4PanX = 0;
+    let a4PanY = 0;
+
+    let interactionMode = null;
+    let activeHandle = null;
+    let dragOffsetX = 0;
+    let dragOffsetY = 0;
+    let handleStart = null;
+    let a4PinchStart = null;
+
+    let sliderHistoryArmed = false;
+
+    const undoStack = [];
+    const redoStack = [];
+    const MAX_HISTORY = 35;
+
+    function cloneCanvas(src) {
+      const c = document.createElement('canvas');
+      c.width = src.width;
+      c.height = src.height;
+      c.getContext('2d').drawImage(src, 0, 0);
+      return c;
+    }
+
+    // Yüklenen fotoğraf için parlaklık ve yerel kenar farkını BİR KEZ hesapla (sıfır donma)
+    function buildFastAnalysisCache(sourceCanvas) {
+      const w = sourceCanvas.width;
+      const h = sourceCanvas.height;
+      const sctx = sourceCanvas.getContext('2d');
+      const imgData = sctx.getImageData(0, 0, w, h);
+      const data = imgData.data;
+      const total = w * h;
+
+      const rgb = new Uint8ClampedArray(data);
+      const lum = new Float32Array(total);
+      const edgeDiff = new Float32Array(total);
+
+      for (let p = 0; p < total; p++) {
+        const i = p * 4;
+        lum[p] = 0.299 * data[i] + 0.587 * data[i + 1] + 0.114 * data[i + 2];
+      }
+
+      for (let y = 0; y < h; y++) {
+        const y0 = Math.max(0, y - 2);
+        const y1 = Math.min(h - 1, y + 2);
+        for (let x = 0; x < w; x++) {
+          const x0 = Math.max(0, x - 2);
+          const x1 = Math.min(w - 1, x + 2);
+          let sum = 0;
+          let cnt = 0;
+          for (let ny = y0; ny <= y1; ny += 2) {
+            const row = ny * w;
+            for (let nx = x0; nx <= x1; nx += 2) {
+              sum += lum[row + nx];
+              cnt++;
+            }
+          }
+          const p = y * w + x;
+          edgeDiff[p] = (sum / cnt) - lum[p];
+        }
+      }
+
+      return { w, h, rgb, lum, edgeDiff };
+    }
+
+    // Hızlı Stencil & Ton Oluşturucu (< 3ms per image)
+    function rebuildItemCanvas(item) {
+      if (!item || !item.cache) return;
+      const { w, h, rgb, lum, edgeDiff } = item.cache;
+
+      if (!item.processedCanvas || item.processedCanvas.width !== w || item.processedCanvas.height !== h) {
+        item.processedCanvas = document.createElement('canvas');
+        item.processedCanvas.width = w;
+        item.processedCanvas.height = h;
+      }
+
+      const pctx = item.processedCanvas.getContext('2d');
+      const outImg = pctx.createImageData(w, h);
+      const out = outImg.data;
+      const total = w * h;
+
+      const whiteness = item.whiteness;
+      const darkness = item.darkness;
+
+      if (!item.stencilMode) {
+        const darkGamma = Math.pow(150 / Math.max(15, darkness), 1.35);
+        // 256'lık LUT ile anında gama hesabı
+        const gammaLut = new Uint8Array(256);
+        for (let v = 0; v < 256; v++) {
+          gammaLut[v] = Math.max(0, Math.min(255, Math.round(255 * Math.pow(v / 255, darkGamma))));
+        }
+
+        for (let p = 0; p < total; p++) {
+          const i = p * 4;
+          const a = rgb[i + 3];
+          if (a < 20 || lum[p] > whiteness) {
+            out[i + 3] = 0;
+          } else {
+            out[i] = gammaLut[rgb[i]];
+            out[i + 1] = gammaLut[rgb[i + 1]];
+            out[i + 2] = gammaLut[rgb[i + 2]];
+            out[i + 3] = a;
+          }
+        }
+      } else {
+        const whiteFloor = Math.max(30, whiteness);
+        const invWhite = 255 / whiteFloor;
+        const darkThreshold = darkness;
+
+        for (let p = 0; p < total; p++) {
+          const i = p * 4;
+          const a = rgb[i + 3];
+          if (a < 20 || lum[p] >= whiteFloor) {
+            out[i + 3] = 0;
+            continue;
+          }
+
+          const effectiveTone = lum[p] * invWhite - edgeDiff[p] * 1.15;
+          if (effectiveTone < darkThreshold) {
+            out[i] = 0;
+            out[i + 1] = 0;
+            out[i + 2] = 0;
+            out[i + 3] = 255;
+          } else {
+            out[i + 3] = 0;
+          }
+        }
+      }
+
+      pctx.putImageData(outImg, 0, 0);
+
+      if (item.eraseMask) {
+        pctx.save();
+        pctx.globalCompositeOperation = 'destination-out';
+        pctx.drawImage(item.eraseMask, 0, 0, w, h);
+        pctx.restore();
+      }
+    }
+
+    function createSnapshot() {
+      return {
+        selectedId: selectedId,
+        stencilApplyAll: stencilApplyAll,
+        items: items.map(it => ({
+          id: it.id,
+          cache: it.cache,
+          processedCanvas: cloneCanvas(it.processedCanvas),
+          eraseMask: cloneCanvas(it.eraseMask),
+          xCm: it.xCm,
+          yCm: it.yCm,
+          wCm: it.wCm,
+          hCm: it.hCm,
+          aspectRatio: it.aspectRatio || (it.wCm / Math.max(0.1, it.hCm)),
+          mirrored: it.mirrored,
+          rotation: it.rotation,
+          opacity: it.opacity,
+          whiteness: it.whiteness,
+          darkness: it.darkness,
+          stencilMode: !!it.stencilMode
+        }))
+      };
+    }
+
+    function restoreSnapshot(snap) {
+      items = snap.items.map(it => ({
+        ...it,
+        processedCanvas: cloneCanvas(it.processedCanvas),
+        eraseMask: cloneCanvas(it.eraseMask)
+      }));
+      selectedId = snap.selectedId;
+      stencilApplyAll = !!snap.stencilApplyAll;
+      if (items.length && !items.some(it => it.id === selectedId)) {
+        selectedId = items[items.length - 1].id;
+      }
+      document.getElementById('emptyHint').style.display = items.length ? 'none' : 'flex';
+      syncControls();
+      render();
+    }
+
+    function saveHistory() {
+      undoStack.push(createSnapshot());
+      if (undoStack.length > MAX_HISTORY) undoStack.shift();
+      redoStack.length = 0;
+      updateHistoryButtons();
+    }
+
+    function undo() {
+      if (!undoStack.length) return;
+      if (eraserActive && undoStack.length <= eraserStartUndoLen) return;
+      redoStack.push(createSnapshot());
+      const prev = undoStack.pop();
+      restoreSnapshot(prev);
+      updateHistoryButtons();
+    }
+
+    function redo() {
+      if (!redoStack.length) return;
+      undoStack.push(createSnapshot());
+      const next = redoStack.pop();
+      restoreSnapshot(next);
+      updateHistoryButtons();
+    }
+
+    function updateHistoryButtons() {
+      const minUndo = eraserActive ? eraserStartUndoLen : 0;
+      const undoDisabled = undoStack.length <= minUndo;
+      const redoDisabled = redoStack.length === 0;
+      document.getElementById('headerUndoBtn').disabled = undoDisabled;
+      document.getElementById('drawerUndoBtn').disabled = undoDisabled;
+      document.getElementById('headerRedoBtn').disabled = redoDisabled;
+      document.getElementById('drawerRedoBtn').disabled = redoDisabled;
+    }
+
+    function updateTopBarButtons() {
+      const showDone = activeDrawer !== null || eraserActive;
+      const showCancel = eraserActive;
+      document.getElementById('headerDoneBtn').classList.toggle('visible', showDone);
+      document.getElementById('headerCancelBtn').classList.toggle('visible', showCancel);
+      updateHistoryButtons();
+    }
+
+    function applyA4Transform() {
+      a4Wrapper.style.transform = `translate(${a4PanX}px, ${a4PanY}px) scale(${a4Zoom})`;
+      const pill = document.getElementById('zoomResetPill');
+      const isZoomed = Math.abs(a4Zoom - 1) > 0.03 || Math.abs(a4PanX) > 4 || Math.abs(a4PanY) > 4;
+      pill.classList.toggle('visible', isZoomed);
+      pill.textContent = `${Math.round(a4Zoom * 100)}%`;
+    }
+
+    function resetA4View() {
+      a4Zoom = 1.0;
+      a4PanX = 0;
+      a4PanY = 0;
+      applyA4Transform();
+    }
+
+    function toggleDrawer(which) {
+      if (activeDrawer === which) {
+        closeAllDrawers();
+        return;
+      }
+      if (eraserActive) {
+        exitEraserMode(true);
+      }
+
+      getSelected();
+
+      activeDrawer = which;
+      document.getElementById('mainDrawer').classList.toggle('open', which === 'main');
+      document.getElementById('stencilDrawer').classList.toggle('open', which === 'stencil');
+      document.getElementById('fabPlus').classList.toggle('open', which === 'main');
+      document.getElementById('fabStencil').classList.toggle('open', which === 'stencil');
+
+      workspace.classList.toggle('drawer-open-main', which === 'main');
+      workspace.classList.toggle('drawer-open-stencil', which === 'stencil');
+
+      syncControls();
+      updateTopBarButtons();
+      resizeWorkspace();
+    }
+
+    function closeAllDrawers() {
+      activeDrawer = null;
+      document.getElementById('mainDrawer').classList.remove('open');
+      document.getElementById('stencilDrawer').classList.remove('open');
+      document.getElementById('fabPlus').classList.remove('open');
+      document.getElementById('fabStencil').classList.remove('open');
+
+      workspace.classList.remove('drawer-open-main', 'drawer-open-stencil');
+
+      updateTopBarButtons();
+      resizeWorkspace();
+    }
+
+    function openStencilDirectly() {
+      if (activeDrawer === 'stencil') {
+        closeAllDrawers();
+        return;
+      }
+      const item = getSelected();
+      if (!item) {
+        alert('Önce A4 sayfasına bir görsel yükle.');
+        return;
+      }
+
+      if (eraserActive) {
+        exitEraserMode(true);
+      }
+
+      if (!item.stencilMode) {
+        saveHistory();
+        item.stencilMode = true;
+        rebuildItemCanvas(item);
+        syncControls();
+        render();
+      }
+
+      toggleDrawer('stencil');
+    }
+
+    function enterEraserMode() {
+      const item = getSelected();
+      if (!item) {
+        alert('Önce A4 sayfasına bir görsel yükle.');
+        return;
+      }
+
+      closeAllDrawers();
+      eraserSessionStartSnapshot = createSnapshot();
+      eraserStartUndoLen = undoStack.length;
+      redoStack.length = 0;
+
+      eraserActive = true;
+      document.getElementById('fabDock').classList.add('hidden');
+      document.getElementById('eraserBottomBar').classList.add('open');
+      workspace.classList.add('eraser-open');
+
+      updateTopBarButtons();
+      resizeWorkspace();
+    }
+
+    function exitEraserMode(keepChanges) {
+      if (!eraserActive) return;
+      if (!keepChanges && eraserSessionStartSnapshot) {
+        restoreSnapshot(eraserSessionStartSnapshot);
+        undoStack.length = eraserStartUndoLen;
+        redoStack.length = 0;
+      }
+      eraserActive = false;
+      eraserSessionStartSnapshot = null;
+      hoverPointerCm = null;
+      lastErasedPt = null;
+      interactionMode = null;
+
+      document.getElementById('fabDock').classList.remove('hidden');
+      document.getElementById('eraserBottomBar').classList.remove('open');
+      workspace.classList.remove('eraser-open');
+
+      updateTopBarButtons();
+      resizeWorkspace();
+    }
+
+    function cancelEraserSession() {
+      exitEraserMode(false);
+    }
+
+    function confirmAndContinue() {
+      if (eraserActive) {
+        exitEraserMode(true);
+        return;
+      }
+      if (activeDrawer !== null) {
+        closeAllDrawers();
+      }
+    }
+
+    function triggerUpload() {
+      document.getElementById('fileInput').click();
+    }
+
+    function updateEraserSize(val) {
+      eraserSize = parseInt(val, 10);
+      document.getElementById('eraserSizeVal').textContent = eraserSize + 'px';
+      render();
+    }
+
+    function resizeWorkspace() {
+      const style = getComputedStyle(workspace);
+      const padX = parseFloat(style.paddingLeft) + parseFloat(style.paddingRight);
+      const padY = parseFloat(style.paddingTop) + parseFloat(style.paddingBottom);
+
+      const availW = Math.max(140, workspace.clientWidth - padX);
+      const availH = Math.max(180, workspace.clientHeight - padY);
+      const ratio = A4_W_CM / A4_H_CM;
+
+      let h = availH;
+      let w = h * ratio;
+      if (w > availW) {
+        w = availW;
+        h = w / ratio;
+      }
+
+      const dpr = Math.min(window.devicePixelRatio || 2, 3);
+      canvas.style.width = Math.round(w) + 'px';
+      canvas.style.height = Math.round(h) + 'px';
+      canvas.width = Math.round(w * dpr);
+      canvas.height = Math.round(h * dpr);
+      render();
+    }
+
+    window.addEventListener('resize', resizeWorkspace);
+    requestAnimationFrame(resizeWorkspace);
+
+    ['darknessSlider', 'whitenessSlider', 'opacitySlider'].forEach(id => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.addEventListener('pointerdown', () => { sliderHistoryArmed = true; });
+      el.addEventListener('touchstart', () => { sliderHistoryArmed = true; }, { passive: true });
+      el.addEventListener('pointerup', () => { sliderHistoryArmed = false; });
+      el.addEventListener('touchend', () => { sliderHistoryArmed = false; });
+      el.addEventListener('change', () => { sliderHistoryArmed = false; });
+    });
+
+    // İlk yüklemede boş kenarları kırpıp sabit çalışma tuvali oluştur
+    function createTrimmedWorkingCanvas(img) {
+      const MAX_DIM = 1100;
+      let sw = img.width;
+      let sh = img.height;
+      if (sw > MAX_DIM || sh > MAX_DIM) {
+        const sc = MAX_DIM / Math.max(sw, sh);
+        sw = Math.round(sw * sc);
+        sh = Math.round(sh * sc);
+      }
+
+      const temp = document.createElement('canvas');
+      temp.width = sw;
+      temp.height = sh;
+      const tctx = temp.getContext('2d');
+      tctx.drawImage(img, 0, 0, sw, sh);
+
+      const d = tctx.getImageData(0, 0, sw, sh).data;
+      let minX = sw, minY = sh, maxX = 0, maxY = 0;
+      let found = false;
+
+      for (let y = 0; y < sh; y++) {
+        for (let x = 0; x < sw; x++) {
+          const i = (y * sw + x) * 4;
+          const a = d[i + 3];
+          const lum = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
+          if (a > 25 && lum < 248) {
+            found = true;
+            if (x < minX) minX = x;
+            if (x > maxX) maxX = x;
+            if (y < minY) minY = y;
+            if (y > maxY) maxY = y;
+          }
+        }
+      }
+
+      if (!found) return temp;
+
+      const pad = 4;
+      minX = Math.max(0, minX - pad);
+      minY = Math.max(0, minY - pad);
+      maxX = Math.min(sw - 1, maxX + pad);
+      maxY = Math.min(sh - 1, maxY + pad);
+
+      const tw = Math.max(1, maxX - minX + 1);
+      const th = Math.max(1, maxY - minY + 1);
+      const trimmed = document.createElement('canvas');
+      trimmed.width = tw;
+      trimmed.height = th;
+      trimmed.getContext('2d').drawImage(temp, minX, minY, tw, th, 0, 0, tw, th);
+      return trimmed;
+    }
+
+    document.getElementById('fileInput').addEventListener('change', (e) => {
+      const files = Array.from(e.target.files || []);
+      if (!files.length) return;
+
+      let loadedCount = 0;
+      saveHistory();
+
+      files.forEach((file, idx) => {
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          const img = new Image();
+          img.onload = () => {
+            const workingCanvas = createTrimmedWorkingCanvas(img);
+            const cache = buildFastAnalysisCache(workingCanvas);
+
+            const whiteness = parseInt(document.getElementById('whitenessSlider').value, 10);
+            const darkness = parseInt(document.getElementById('darknessSlider').value, 10);
+
+            const mask = document.createElement('canvas');
+            mask.width = workingCanvas.width;
+            mask.height = workingCanvas.height;
+
+            const ratio = workingCanvas.width / Math.max(1, workingCanvas.height);
+            const initW = 7.5;
+            const initH = +(initW / ratio).toFixed(1);
+
+            const newItem = {
+              id: Date.now() + Math.random() + idx,
+              cache: cache,
+              processedCanvas: document.createElement('canvas'),
+              eraseMask: mask,
+              xCm: Math.max(0.5, Math.min(A4_W_CM - initW - 0.5, (A4_W_CM - initW) / 2 + idx * 0.8)),
+              yCm: 2.0 + ((items.length * 1.6) % 18),
+              wCm: initW,
+              hCm: initH,
+              aspectRatio: ratio,
+              mirrored: true,
+              rotation: 0,
+              opacity: 1.0,
+              whiteness: whiteness,
+              darkness: darkness,
+              stencilMode: stencilApplyAll
+            };
+
+            rebuildItemCanvas(newItem);
+            items.push(newItem);
+            selectedId = newItem.id;
+
+            loadedCount++;
+            if (loadedCount === files.length) {
+              document.getElementById('emptyHint').style.display = 'none';
+              syncControls();
+              render();
+              closeAllDrawers();
+            }
+          };
+          img.src = ev.target.result;
+        };
+        reader.readAsDataURL(file);
+      });
+
+      e.target.value = '';
+    });
+
+    function getSelected() {
+      if (!items.length) {
+        selectedId = null;
+        return null;
+      }
+      let found = items.find(it => it.id === selectedId);
+      if (!found) {
+        found = items[items.length - 1];
+        selectedId = found.id;
+      }
+      return found;
+    }
+
+    function syncControls() {
+      const item = getSelected();
+      const inputW = document.getElementById('inputW');
+      const inputH = document.getElementById('inputH');
+      const mirrorCircle = document.getElementById('mirrorCircle');
+      const statusPill = document.getElementById('canvasStatus');
+      const toggleBtn = document.getElementById('selectedStencilToggleBtn');
+      const allBtn = document.getElementById('allStencilToggleBtn');
+
+      if (!item) {
+        inputW.value = '0.0';
+        inputH.value = '0.0';
+        statusPill.textContent = 'A4 • 21×29.7';
+        toggleBtn.textContent = 'Seçili: Kapalı';
+        toggleBtn.classList.remove('active');
+        allBtn.textContent = 'Tümünü Stencil Yap';
+        allBtn.classList.remove('active');
+        return;
+      }
+
+      inputW.value = item.wCm.toFixed(1);
+      inputH.value = item.hCm.toFixed(1);
+      document.getElementById('whitenessSlider').value = item.whiteness;
+      document.getElementById('whitenessVal').textContent = item.whiteness;
+      document.getElementById('darknessSlider').value = item.darkness;
+      document.getElementById('darknessVal').textContent = item.darkness;
+      document.getElementById('opacitySlider').value = Math.round(item.opacity * 100);
+      document.getElementById('opacityVal').textContent = Math.round(item.opacity * 100) + '%';
+
+      mirrorCircle.classList.toggle('active', item.mirrored);
+
+      if (stencilApplyAll) {
+        toggleBtn.textContent = item.stencilMode ? 'Seçili: Açık' : 'Seçili: Kapalı';
+        toggleBtn.classList.remove('active');
+        allBtn.textContent = 'Tümü: Açık';
+        allBtn.classList.add('active');
+      } else {
+        toggleBtn.textContent = item.stencilMode ? 'Seçili: Açık' : 'Seçili: Kapalı';
+        toggleBtn.classList.toggle('active', !!item.stencilMode);
+        allBtn.textContent = 'Tümünü Stencil Yap';
+        allBtn.classList.remove('active');
+      }
+
+      statusPill.textContent = `${item.wCm.toFixed(1)}×${item.hCm.toFixed(1)}cm`;
+    }
+
+    function toggleLock() {
+      aspectLocked = !aspectLocked;
+      const btn = document.getElementById('lockBtn');
+      btn.textContent = aspectLocked ? '🔒' : '🔓';
+      btn.classList.toggle('active', aspectLocked);
+      const item = getSelected();
+      if (item && aspectLocked) {
+        item.aspectRatio = item.wCm / Math.max(0.1, item.hCm);
+      }
+    }
+
+    function adjustDim(axis, delta) {
+      const item = getSelected();
+      if (!item) return;
+      saveHistory();
+      const current = axis === 'w' ? item.wCm : item.hCm;
+      const nextVal = Math.max(0.3, +(current + delta).toFixed(1));
+      setDim(axis, nextVal, true);
+    }
+
+    function setDim(axis, val, skipHistory = false) {
+      const item = getSelected();
+      if (!item) return;
+      if (!skipHistory) saveHistory();
+      let num = parseFloat(val);
+      if (isNaN(num) || num < 0.3) num = 0.3;
+
+      const ratio = item.aspectRatio || (item.wCm / Math.max(0.1, item.hCm));
+      if (axis === 'w') {
+        item.wCm = Math.min(A4_W_CM, num);
+        if (aspectLocked) {
+          item.hCm = Math.min(A4_H_CM, Math.max(0.3, +(item.wCm / ratio).toFixed(1)));
+        } else {
+          item.aspectRatio = item.wCm / Math.max(0.1, item.hCm);
+        }
+      } else {
+        item.hCm = Math.min(A4_H_CM, num);
+        if (aspectLocked) {
+          item.wCm = Math.min(A4_W_CM, Math.max(0.3, +(item.hCm * ratio).toFixed(1)));
+        } else {
+          item.aspectRatio = item.wCm / Math.max(0.1, item.hCm);
+        }
+      }
+
+      if (item.xCm + item.wCm > A4_W_CM) item.xCm = Math.max(0, A4_W_CM - item.wCm);
+      if (item.yCm + item.hCm > A4_H_CM) item.yCm = Math.max(0, A4_H_CM - item.hCm);
+
+      syncControls();
+      render();
+    }
+
+    function toggleSelectedStencil() {
+      const item = getSelected();
+      if (!item) return;
+      saveHistory();
+      stencilApplyAll = false;
+      item.stencilMode = !item.stencilMode;
+      rebuildItemCanvas(item);
+      syncControls();
+      render();
+    }
+
+    function applyStencilToAll() {
+      if (!items.length) return;
+      saveHistory();
+      stencilApplyAll = true;
+      const curDark = parseInt(document.getElementById('darknessSlider').value, 10);
+      const curWhite = parseInt(document.getElementById('whitenessSlider').value, 10);
+      items.forEach(it => {
+        it.stencilMode = true;
+        it.darkness = curDark;
+        it.whiteness = curWhite;
+        rebuildItemCanvas(it);
+      });
+      syncControls();
+      render();
+    }
+
+    function updateDarkness(val) {
+      const item = getSelected();
+      const num = parseInt(val, 10);
+      document.getElementById('darknessVal').textContent = num;
+      if (!item) return;
+      if (sliderHistoryArmed) {
+        sliderHistoryArmed = false;
+        saveHistory();
+      }
+
+      if (stencilApplyAll) {
+        items.forEach(it => {
+          it.stencilMode = true;
+          it.darkness = num;
+          rebuildItemCanvas(it);
+        });
+      } else {
+        item.stencilMode = true;
+        item.darkness = num;
+        rebuildItemCanvas(item);
+      }
+      syncControls();
+      render();
+    }
+
+    function updateWhiteness(val) {
+      const item = getSelected();
+      const num = parseInt(val, 10);
+      document.getElementById('whitenessVal').textContent = num;
+      if (!item) return;
+      if (sliderHistoryArmed) {
+        sliderHistoryArmed = false;
+        saveHistory();
+      }
+
+      if (stencilApplyAll) {
+        items.forEach(it => {
+          it.stencilMode = true;
+          it.whiteness = num;
+          rebuildItemCanvas(it);
+        });
+      } else {
+        item.stencilMode = true;
+        item.whiteness = num;
+        rebuildItemCanvas(item);
+      }
+      syncControls();
+      render();
+    }
+
+    function toggleMirror() {
+      const item = getSelected();
+      if (!item) return;
+      saveHistory();
+      item.mirrored = !item.mirrored;
+      syncControls();
+      render();
+    }
+
+    function cloneSelected() {
+      const item = getSelected();
+      if (!item) return;
+      saveHistory();
+      const copy = {
+        id: Date.now() + Math.random(),
+        cache: item.cache,
+        processedCanvas: cloneCanvas(item.processedCanvas),
+        eraseMask: cloneCanvas(item.eraseMask),
+        xCm: Math.min(A4_W_CM - item.wCm, item.xCm + 1.2),
+        yCm: Math.min(A4_H_CM - item.hCm, item.yCm + 1.2),
+        wCm: item.wCm,
+        hCm: item.hCm,
+        aspectRatio: item.aspectRatio || (item.wCm / Math.max(0.1, item.hCm)),
+        mirrored: item.mirrored,
+        rotation: item.rotation,
+        opacity: item.opacity,
+        whiteness: item.whiteness,
+        darkness: item.darkness,
+        stencilMode: !!item.stencilMode
+      };
+      items.push(copy);
+      selectedId = copy.id;
+      syncControls();
+      render();
+    }
+
+    function rotateSelected() {
+      const item = getSelected();
+      if (!item) return;
+      saveHistory();
+      item.rotation = (item.rotation + 90) % 360;
+      const tmp = item.wCm;
+      item.wCm = item.hCm;
+      item.hCm = tmp;
+      item.aspectRatio = item.wCm / Math.max(0.1, item.hCm);
+      syncControls();
+      render();
+    }
+
+    function deleteSelected() {
+      const item = getSelected();
+      if (!item) return;
+      saveHistory();
+      items = items.filter(it => it.id !== item.id);
+      selectedId = items.length ? items[items.length - 1].id : null;
+      interactionMode = null;
+      if (!items.length) {
+        stencilApplyAll = false;
+        document.getElementById('emptyHint').style.display = 'flex';
+        if (eraserActive) exitEraserMode(true);
+        if (activeDrawer === 'stencil') closeAllDrawers();
+      }
+      syncControls();
+      render();
+    }
+
+    function setOpacity(val) {
+      const item = getSelected();
+      document.getElementById('opacityVal').textContent = val + '%';
+      if (!item) return;
+      if (sliderHistoryArmed) {
+        sliderHistoryArmed = false;
+        saveHistory();
+      }
+      item.opacity = parseInt(val, 10) / 100;
+      render();
+    }
+
+    function cmToItemRawPx(item, posCm) {
+      const cx = item.xCm + item.wCm / 2;
+      const cy = item.yCm + item.hCm / 2;
+      let dx = posCm.xCm - cx;
+      let dy = posCm.yCm - cy;
+
+      const rad = (-item.rotation * Math.PI) / 180;
+      const rx = dx * Math.cos(rad) - dy * Math.sin(rad);
+      const ry = dx * Math.sin(rad) + dy * Math.cos(rad);
+
+      const drawW = (item.rotation % 180 === 0) ? item.wCm : item.hCm;
+      const drawH = (item.rotation % 180 === 0) ? item.hCm : item.wCm;
+
+      let u = (rx / drawW) + 0.5;
+      let v = (ry / drawH) + 0.5;
+
+      if (item.mirrored) u = 1 - u;
+
+      const w = item.processedCanvas.width;
+      const h = item.processedCanvas.height;
+      const px = u * w;
+      const py = v * h;
+      const scaleFactor = w / Math.max(1, drawW * (canvas.clientWidth / A4_W_CM));
+      return { px, py, scaleFactor };
+    }
+
+    function applyEraseStroke(item, fromCm, toCm) {
+      const p1 = cmToItemRawPx(item, fromCm);
+      const p2 = cmToItemRawPx(item, toCm);
+      const effectiveBrushPx = eraserSize / a4Zoom;
+      const strokeW = Math.max(2, effectiveBrushPx * p1.scaleFactor);
+
+      // Silgi maskesine çiz (Stencil ayarları değişse bile silinen alan kalıcı kalır)
+      const mctx = item.eraseMask.getContext('2d');
+      mctx.save();
+      mctx.globalCompositeOperation = 'source-over';
+      mctx.strokeStyle = '#000000';
+      mctx.lineCap = 'round';
+      mctx.lineJoin = 'round';
+      mctx.lineWidth = strokeW;
+      mctx.beginPath();
+      mctx.moveTo(p1.px, p1.py);
+      mctx.lineTo(p2.px, p2.py);
+      mctx.stroke();
+      mctx.restore();
+
+      // Ekrandaki işlenmiş tuvalden doğrudan sil
+      const pctx = item.processedCanvas.getContext('2d');
+      pctx.save();
+      pctx.globalCompositeOperation = 'destination-out';
+      pctx.lineCap = 'round';
+      pctx.lineJoin = 'round';
+      pctx.lineWidth = strokeW;
+      pctx.beginPath();
+      pctx.moveTo(p1.px, p1.py);
+      pctx.lineTo(p2.px, p2.py);
+      pctx.stroke();
+      pctx.restore();
+    }
+
+    function getHandlesCm(item) {
+      const x1 = item.xCm;
+      const y1 = item.yCm;
+      const x2 = item.xCm + item.wCm;
+      const y2 = item.yCm + item.hCm;
+      const mx = (x1 + x2) / 2;
+      const my = (y1 + y2) / 2;
+      return [
+        { id: 'nw', x: x1, y: y1 },
+        { id: 'ne', x: x2, y: y1 },
+        { id: 'sw', x: x1, y: y2 },
+        { id: 'se', x: x2, y: y2 },
+        { id: 'n',  x: mx, y: y1 },
+        { id: 's',  x: mx, y: y2 },
+        { id: 'w',  x: x1, y: my },
+        { id: 'e',  x: x2, y: my }
+      ];
+    }
+
+    function hitTestHandle(item, posCm) {
+      if (!item) return null;
+      const rect = canvas.getBoundingClientRect();
+      const cmPerPx = A4_W_CM / Math.max(1, rect.width);
+      const hitRadiusCm = 28 * cmPerPx;
+
+      const handles = getHandlesCm(item);
+      let closest = null;
+      let minDist = Infinity;
+
+      for (const h of handles) {
+        const d = Math.hypot(posCm.xCm - h.x, posCm.yCm - h.y);
+        if (d <= hitRadiusCm && d < minDist) {
+          minDist = d;
+          closest = h.id;
+        }
+      }
+      return closest;
+    }
+
+    function render(forExport = false, targetCtx = ctx, targetW = canvas.width, targetH = canvas.height) {
+      targetCtx.save();
+      targetCtx.fillStyle = '#ffffff';
+      targetCtx.fillRect(0, 0, targetW, targetH);
+
+      const pxPerCmX = targetW / A4_W_CM;
+      const pxPerCmY = targetH / A4_H_CM;
+      const dpr = targetW / Math.max(1, canvas.clientWidth);
+
+      if (!forExport) {
+        targetCtx.strokeStyle = 'rgba(0, 0, 0, 0.055)';
+        targetCtx.lineWidth = 1;
+        for (let cm = 1; cm < A4_W_CM; cm++) {
+          targetCtx.beginPath();
+          targetCtx.moveTo(cm * pxPerCmX, 0);
+          targetCtx.lineTo(cm * pxPerCmX, targetH);
+          targetCtx.stroke();
+        }
+        for (let cm = 1; cm < A4_H_CM; cm++) {
+          targetCtx.beginPath();
+          targetCtx.moveTo(0, cm * pxPerCmY);
+          targetCtx.lineTo(targetW, cm * pxPerCmY);
+          targetCtx.stroke();
+        }
+      }
+
+      items.forEach(item => {
+        const x = item.xCm * pxPerCmX;
+        const y = item.yCm * pxPerCmY;
+        const w = item.wCm * pxPerCmX;
+        const h = item.hCm * pxPerCmY;
+
+        targetCtx.save();
+        targetCtx.globalAlpha = item.opacity;
+        targetCtx.translate(x + w / 2, y + h / 2);
+        targetCtx.rotate((item.rotation * Math.PI) / 180);
+        if (item.mirrored) targetCtx.scale(-1, 1);
+
+        const drawW = (item.rotation % 180 === 0) ? w : h;
+        const drawH = (item.rotation % 180 === 0) ? h : w;
+
+        targetCtx.drawImage(item.processedCanvas, -drawW / 2, -drawH / 2, drawW, drawH);
+        targetCtx.restore();
+
+        if (!forExport && item.id === selectedId) {
+          targetCtx.save();
+          targetCtx.strokeStyle = eraserActive ? '#ff4d5e' : '#121216';
+          targetCtx.lineWidth = 2;
+          targetCtx.setLineDash([5, 4]);
+          targetCtx.strokeRect(x, y, w, h);
+          targetCtx.setLineDash([]);
+
+          if (!eraserActive) {
+            const handles = getHandlesCm(item);
+            handles.forEach(hd => {
+              const hx = hd.x * pxPerCmX;
+              const hy = hd.y * pxPerCmY;
+              const isCorner = hd.id.length === 2;
+
+              targetCtx.beginPath();
+              if (isCorner) {
+                targetCtx.arc(hx, hy, 6 * dpr, 0, Math.PI * 2);
+                targetCtx.fillStyle = '#121216';
+                targetCtx.fill();
+                targetCtx.lineWidth = 2 * dpr;
+                targetCtx.strokeStyle = '#ffffff';
+                targetCtx.stroke();
+              } else {
+                const pw = (hd.id === 'n' || hd.id === 's') ? 15 * dpr : 5.5 * dpr;
+                const ph = (hd.id === 'n' || hd.id === 's') ? 5.5 * dpr : 15 * dpr;
+                if (targetCtx.roundRect) {
+                  targetCtx.roundRect(hx - pw / 2, hy - ph / 2, pw, ph, 3 * dpr);
+                } else {
+                  targetCtx.rect(hx - pw / 2, hy - ph / 2, pw, ph);
+                }
+                targetCtx.fillStyle = '#121216';
+                targetCtx.fill();
+                targetCtx.lineWidth = 1.5 * dpr;
+                targetCtx.strokeStyle = '#ffffff';
+                targetCtx.stroke();
+              }
+            });
+          }
+
+          const label = `${item.wCm.toFixed(1)}×${item.hCm.toFixed(1)}cm ${item.mirrored ? '• AYNA' : ''}`;
+          targetCtx.font = `bold ${Math.round(11 * dpr)}px -apple-system, sans-serif`;
+          const tw = targetCtx.measureText(label).width + 14 * dpr;
+          const lh = 19 * dpr;
+          const labelY = Math.max(4 * dpr, y - lh - 8 * dpr);
+
+          targetCtx.fillStyle = '#121216';
+          targetCtx.beginPath();
+          if (targetCtx.roundRect) {
+            targetCtx.roundRect(x, labelY, tw, lh, 9 * dpr);
+          } else {
+            targetCtx.rect(x, labelY, tw, lh);
+          }
+          targetCtx.fill();
+
+          targetCtx.fillStyle = '#f3f3f5';
+          targetCtx.fillText(label, x + 7 * dpr, labelY + 13 * dpr);
+          targetCtx.restore();
+        }
+      });
+
+      if (!forExport && eraserActive && hoverPointerCm) {
+        targetCtx.save();
+        targetCtx.beginPath();
+        targetCtx.arc(
+          hoverPointerCm.xCm * pxPerCmX,
+          hoverPointerCm.yCm * pxPerCmY,
+          ((eraserSize / a4Zoom) / 2) * dpr,
+          0,
+          Math.PI * 2
+        );
+        targetCtx.strokeStyle = '#ff4d5e';
+        targetCtx.lineWidth = 2 * dpr;
+        targetCtx.stroke();
+        targetCtx.restore();
+      }
+
+      targetCtx.restore();
+    }
+
+    function clientToCm(clientX, clientY) {
+      const rect = canvas.getBoundingClientRect();
+      return {
+        xCm: ((clientX - rect.left) / Math.max(1, rect.width)) * A4_W_CM,
+        yCm: ((clientY - rect.top) / Math.max(1, rect.height)) * A4_H_CM
+      };
+    }
+
+    function startA4Pinch(t1, t2) {
+      interactionMode = 'a4pinch';
+      const dist = Math.hypot(t2.clientX - t1.clientX, t2.clientY - t1.clientY);
+      const midX = (t1.clientX + t2.clientX) / 2;
+      const midY = (t1.clientY + t2.clientY) / 2;
+      a4PinchStart = {
+        dist: Math.max(10, dist),
+        zoom: a4Zoom,
+        panX: a4PanX,
+        panY: a4PanY,
+        midX: midX,
+        midY: midY
+      };
+    }
+
+    function onWorkspacePointerDown(e) {
+      if (e.touches && e.touches.length === 2) {
+        e.preventDefault();
+        startA4Pinch(e.touches[0], e.touches[1]);
+        return;
+      }
+
+      if (!workspace.contains(e.target)) return;
+
+      const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+      const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+      const pos = clientToCm(clientX, clientY);
+      const currentSelected = getSelected();
+
+      if (eraserActive) {
+        e.preventDefault();
+        const targetItem = currentSelected || (items.length ? items[items.length - 1] : null);
+        if (!targetItem) return;
+        selectedId = targetItem.id;
+        saveHistory();
+        interactionMode = 'erase';
+        lastErasedPt = pos;
+        hoverPointerCm = pos;
+        applyEraseStroke(targetItem, pos, pos);
+        render();
+        return;
+      }
+
+      if (currentSelected) {
+        const hitH = hitTestHandle(currentSelected, pos);
+        if (hitH) {
+          e.preventDefault();
+          saveHistory();
+          interactionMode = 'handle';
+          activeHandle = hitH;
+          handleStart = {
+            xCm: currentSelected.xCm,
+            yCm: currentSelected.yCm,
+            wCm: currentSelected.wCm,
+            hCm: currentSelected.hCm,
+            ratio: currentSelected.aspectRatio || (currentSelected.wCm / Math.max(0.1, currentSelected.hCm))
+          };
+          return;
+        }
+      }
+
+      for (let i = items.length - 1; i >= 0; i--) {
+        const it = items[i];
+        if (pos.xCm >= it.xCm && pos.xCm <= it.xCm + it.wCm &&
+            pos.yCm >= it.yCm && pos.yCm <= it.yCm + it.hCm) {
+          e.preventDefault();
+          selectedId = it.id;
+          // Tek bir görsele dokunulduğunda sürgüler o görsele odaklansın
+          stencilApplyAll = false;
+          saveHistory();
+          interactionMode = 'drag';
+          dragOffsetX = pos.xCm - it.xCm;
+          dragOffsetY = pos.yCm - it.yCm;
+          syncControls();
+          render();
+          return;
+        }
+      }
+    }
+
+    function onWorkspacePointerMove(e) {
+      if (!interactionMode) return;
+
+      if (interactionMode === 'a4pinch' && e.touches && e.touches.length === 2 && a4PinchStart) {
+        e.preventDefault();
+        const t1 = e.touches[0];
+        const t2 = e.touches[1];
+        const dist = Math.hypot(t2.clientX - t1.clientX, t2.clientY - t1.clientY);
+        const midX = (t1.clientX + t2.clientX) / 2;
+        const midY = (t1.clientY + t2.clientY) / 2;
+
+        const scaleFactor = dist / a4PinchStart.dist;
+        a4Zoom = Math.max(0.75, Math.min(4.0, a4PinchStart.zoom * scaleFactor));
+        a4PanX = a4PinchStart.panX + (midX - a4PinchStart.midX);
+        a4PanY = a4PinchStart.panY + (midY - a4PinchStart.midY);
+
+        applyA4Transform();
+        return;
+      }
+
+      if (e.touches && e.touches.length > 1) return;
+
+      const item = getSelected();
+      if (!item) return;
+
+      const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+      const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+      const pos = clientToCm(clientX, clientY);
+
+      if (interactionMode === 'erase' && lastErasedPt) {
+        e.preventDefault();
+        hoverPointerCm = pos;
+        applyEraseStroke(item, lastErasedPt, pos);
+        lastErasedPt = pos;
+        render();
+        return;
+      }
+
+      if (interactionMode === 'drag') {
+        e.preventDefault();
+        item.xCm = Math.max(0, Math.min(A4_W_CM - item.wCm, pos.xCm - dragOffsetX));
+        item.yCm = Math.max(0, Math.min(A4_H_CM - item.hCm, pos.yCm - dragOffsetY));
+        render();
+        return;
+      }
+
+      if (interactionMode === 'handle' && handleStart) {
+        e.preventDefault();
+        const minSize = 0.5;
+        let left = handleStart.xCm;
+        let top = handleStart.yCm;
+        let right = handleStart.xCm + handleStart.wCm;
+        let bottom = handleStart.yCm + handleStart.hCm;
+
+        const clampedX = Math.max(0, Math.min(A4_W_CM, pos.xCm));
+        const clampedY = Math.max(0, Math.min(A4_H_CM, pos.yCm));
+
+        if (activeHandle.includes('w')) left = Math.min(right - minSize, clampedX);
+        if (activeHandle.includes('e')) right = Math.max(left + minSize, clampedX);
+        if (activeHandle.includes('n')) top = Math.min(bottom - minSize, clampedY);
+        if (activeHandle.includes('s')) bottom = Math.max(top + minSize, clampedY);
+
+        let newW = right - left;
+        let newH = bottom - top;
+
+        const isCorner = activeHandle.length === 2;
+        if (isCorner && aspectLocked) {
+          newH = newW / handleStart.ratio;
+          if (activeHandle.includes('n')) top = bottom - newH;
+          if (top < 0) {
+            top = 0;
+            newH = bottom;
+            newW = newH * handleStart.ratio;
+            if (activeHandle.includes('w')) left = right - newW;
+          }
+          if (top + newH > A4_H_CM) {
+            newH = A4_H_CM - top;
+            newW = newH * handleStart.ratio;
+            if (activeHandle.includes('w')) left = right - newW;
+          }
+        }
+
+        item.xCm = Math.max(0, left);
+        item.yCm = Math.max(0, top);
+        item.wCm = Math.min(A4_W_CM - item.xCm, newW);
+        item.hCm = Math.min(A4_H_CM - item.yCm, newH);
+        if (!aspectLocked) {
+          item.aspectRatio = item.wCm / Math.max(0.1, item.hCm);
+        }
+
+        syncControls();
+        render();
+      }
+    }
+
+    function onWorkspacePointerUp(e) {
+      if (e.touches && e.touches.length > 0) return;
+      interactionMode = null;
+      activeHandle = null;
+      handleStart = null;
+      a4PinchStart = null;
+      lastErasedPt = null;
+      hoverPointerCm = null;
+      render();
+    }
+
+    workspace.addEventListener('mousedown', onWorkspacePointerDown);
+    window.addEventListener('mousemove', onWorkspacePointerMove);
+    window.addEventListener('mouseup', onWorkspacePointerUp);
+
+    workspace.addEventListener('touchstart', onWorkspacePointerDown, { passive: false });
+    window.addEventListener('touchmove', onWorkspacePointerMove, { passive: false });
+    window.addEventListener('touchend', onWorkspacePointerUp);
+    window.addEventListener('touchcancel', onWorkspacePointerUp);
+
+    function buildHighResA4Canvas() {
+      const out = document.createElement('canvas');
+      out.width = 2480;
+      out.height = 3508;
+      render(true, out.getContext('2d'), out.width, out.height);
+      return out;
+    }
+
+    function exportPDF() {
+      if (!items.length) {
+        alert('Önce A4 sayfasına en az bir tasarım yükle.');
+        return;
+      }
+      const { jsPDF } = window.jspdf;
+      const pdf = new jsPDF({
+        orientation: 'portrait',
+        unit: 'mm',
+        format: 'a4'
+      });
+
+      const highResCanvas = buildHighResA4Canvas();
+      const imgData = highResCanvas.toDataURL('image/png', 1.0);
+      pdf.addImage(imgData, 'PNG', 0, 0, 210, 297);
+      pdf.save(`STENCINK-STENCIL-${Date.now()}.pdf`);
+      closeAllDrawers();
+    }
+
+    function exportPNG() {
+      if (!items.length) {
+        alert('Önce A4 sayfasına en az bir tasarım yükle.');
+        return;
+      }
+      const highResCanvas = buildHighResA4Canvas();
+      const link = document.createElement('a');
+      link.download = `STENCINK-STENCIL-${Date.now()}.png`;
+      link.href = highResCanvas.toDataURL('image/png', 1.0);
+      link.click();
+      closeAllDrawers();
+    }
+  </script>
+</body>
+</html>
